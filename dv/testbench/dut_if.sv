@@ -6,6 +6,13 @@ interface dut_if();
   logic reset_n;	//chip reset
   
   //other signals
+  logic conv_en;
+  
+  logic adc_en;
+  logic cic_en;
+  logic cic_clr;
+  logic fir_en;
+
   
   tri1 sclk;
   tri1 sdata;   //be aware with inout signals. It is an opendrain that must be driven by someone continiuously
