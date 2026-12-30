@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<refinement-file-root>
+  <information comment-version="2" creation-time="Wed 30 Dec 2026 20:20:17 CET" creator="mamic06" csCheck="true" modified-by="mamic06" modify-time="Wed 30 Dec 2026 20:31:39 CET" save-ref-method="seq" tool-version="Cadence Verisium Manager23.03" rules-signature-c="44f77b3966a1935c7f9896137906541">
+    <ucm-files>
+      <ucm-file domain="icc" modelCheckSum="1938632049" path="cov_work/scope/all/icc_738d2d71_10f185a3.ucm"></ucm-file>
+    </ucm-files>
+    <ccf-files></ccf-files>
+  </information>
+  <rules>
+    <rule ccType="inst" ccfFlagsMask="448-42" comment="1" domain="icc" entityName="top/dut/10" entityType="block" excTime="1798656284" file="0" im-checksum="2040339508" line="46" name="exclude" reviewer="3" text="default: begin" user="2" vscope="default"></rule>
+    <rule ccType="inst" comment="4" domain="icc" entityName="top/dut/cic_clr" entityType="toggle" excTime="1798656383" name="exclude" reviewer="3" user="2" vscope="default"></rule>
+    <rule ccType="inst" comment="4" domain="icc" entityName="top/dut_if/cic_clr" entityType="toggle" excTime="1798656487" name="exclude" reviewer="3" user="2" vscope="default"></rule>
+    <rule ccType="type" comment="4" domain="icc" entityName="fsm/cic_clr" entityType="toggle" excTime="1798656552" name="exclude" packageName="worklib" reviewer="3" user="2" vscope="default"></rule>
+  </rules>
+  <cache-map>
+    <cache-entry key="0" value="/exports/home/mamic06/Clone Sistema UVM/dv_system_p4/rtl/fsm.sv"></cache-entry>
+    <cache-entry key="1" value="Rama default inalcanzable: estado de 1 bit con sus 2 valores decodificados."></cache-entry>
+    <cache-entry key="2" value="mamic06"></cache-entry>
+    <cache-entry key="3" value="VCB"></cache-entry>
+    <cache-entry key="4" value="Salida sin usar en el RTL (comentario unused): siempre vale 0."></cache-entry>
+  </cache-map>
+</refinement-file-root>
