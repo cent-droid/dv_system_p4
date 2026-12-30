@@ -21,25 +21,32 @@
 
 debug=0
 
+# PASS only if xrun ends well and the log has no UVM_ERROR, UVM_FATAL or tool errors
+final_status=0
+function uvm_ok () {
+  [ $1 -eq 0 ] && ! grep -qE '^UVM_(ERROR|FATAL) : *[1-9]|\*[EF],' xrun.log
+}
+
 #https://community.cadence.com/cadence_technology_forums/f/functional-verification/35702/how-to-run-a-regression-for-multiple-testcases-with-only-a-single-compile-using-ncsim
 function regression () {
-  ###TODO for, read testcase names from file?
   echo "  ** Testcases run phase **"
   res=()
-  while read -r regr_file_line 
+  n=0
+  while read -r regr_file_line || [ -n "$regr_file_line" ]
   do
+    [ -z "$regr_file_line" ] && continue
+    n=$((n+1))
     command_regr=$command_regr_ini
     # Read the regression file line by line and run a simulation
     echo "  -- $regr_file_line --"
-    [ $coverage -eq 1 ] && command_regr+="-covtest $regr_file_line "
+    # Numbered name: repeated tests (other seeds) do not overwrite each other
+    [ $coverage -eq 1 ] && command_regr+="-covtest ${regr_file_line}_$n "
     command_regr+="-R +UVM_TESTNAME=$regr_file_line "
-    eval $command_regr
+    eval $command_regr < /dev/null
 
     #build the results array with testcase name and result
-    status=$?
-    res_code=""
-    [ $status -eq 0 ] && res_code='PASS' || res_code="FAIL"
-    res+=("$regr_file_line  $res_code")  
+    uvm_ok $? && res_code='PASS' || { res_code='FAIL'; final_status=1; }
+    res+=("$regr_file_line  $res_code")
     echo "-----"
   done < "$regr_file"
 
@@ -107,7 +114,7 @@ while getopts dcrs:h option; do
             [ $debug -eq 1 ] && echo "option c"
             coverage=1
             command+=" -coverage all -cov_cgsample -covoverwrite "
-            ommand_regr_ini+=" -coverage all -cov_cgsample -covoverwrite "
+            command_regr_ini+=" -coverage all -cov_cgsample -covoverwrite "
             ;;
         r) # regression
             #compile only (for regressions)
@@ -151,16 +158,19 @@ echo "-----"
 echo $command
 echo "-----"
 
+# New regression with coverage: remove the previous coverage database
+[ $show_result -eq 0 ] && [ $coverage -eq 1 ] && rm -rf cov_work
+
 eval $command
-status=$?
+uvm_ok $? && status=0 || status=1
 echo "-----"
 
 #Show results
 [ $show_result -eq 0 ] && echo "Compilation phase"
 [ $show_result -eq 1 ] && banner
 [ $status -eq 0 ] && echo -e '\033[0;32mPASS \033[0m' || echo -e "\033[0;31mFAIL \033[0m"
-[ $status -eq 1 ] && exit
+[ $status -ne 0 ] && exit 1
 
 #If regression, run simulations only
-[ $show_result -eq 0 ] && regression; exit
-
+[ $show_result -eq 0 ] && regression
+exit $final_status

@@ -1,1 +1,8 @@
-test_dummy
+test_fsm_basic
+test_fsm_rand
+test_fsm_rand
+test_fsm_rand
+test_fsm_rand
+test_fsm_rand
+test_fsm_reset
+test_fsm_reset
