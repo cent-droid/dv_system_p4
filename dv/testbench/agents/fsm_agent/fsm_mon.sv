@@ -32,21 +32,20 @@ class fsm_mon extends uvm_monitor;
       forever begin
         @(posedge dut_vif.clk);
 
-        // Solo capturamos transacciones cuando el chip ha salido de reset
-        if (dut_vif.reset_n === 1'b1) begin
-          tr = fsm_tr::type_id::create("tr");
-          tr.conv_en = dut_vif.conv_en;
-          tr.adc_en  = dut_vif.adc_en;
-          tr.cic_en  = dut_vif.cic_en;
-          tr.cic_clr = dut_vif.cic_clr;
-          tr.fir_en  = dut_vif.fir_en;
+        // Se publica cada ciclo, tambien en reset: el scoreboard lo necesita
+        // para volver a poner su modelo en IDLE
+        tr = fsm_tr::type_id::create("tr");
+        tr.reset_n = dut_vif.reset_n;
+        tr.conv_en = dut_vif.conv_en;
+        tr.adc_en  = dut_vif.adc_en;
+        tr.cic_en  = dut_vif.cic_en;
+        tr.cic_clr = dut_vif.cic_clr;
+        tr.fir_en  = dut_vif.fir_en;
 
-          `uvm_info("FSM_MON", $sformatf("Observado: conv_en=%0b | adc_en=%0b cic_en=%0b cic_clr=%0b fir_en=%0b",
-                    tr.conv_en, tr.adc_en, tr.cic_en, tr.cic_clr, tr.fir_en), UVM_HIGH)
+        `uvm_info("FSM_MON", $sformatf("reset_n=%0b conv_en=%0b | adc_en=%0b cic_en=%0b cic_clr=%0b fir_en=%0b",
+                  tr.reset_n, tr.conv_en, tr.adc_en, tr.cic_en, tr.cic_clr, tr.fir_en), UVM_HIGH)
 
-          // Publicamos la transacción hacia fuera (scoreboard / coverage)
-          port.write(tr);
-        end
+        port.write(tr);
       end
     join_none
   endtask : run_phase

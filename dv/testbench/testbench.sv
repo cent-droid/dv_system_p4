@@ -28,8 +28,9 @@ module top;
     $shm_probe("ASM");
 
     // Pulso de reset inicial sencillo (activo a nivel bajo)
-    dut_if.reset_n = 0;
     dut_if.conv_en = 0;
+    #1ns;                 // asi el flanco de bajada de reset_n no cae en t=0
+    dut_if.reset_n = 0;
     #20ns;
     dut_if.reset_n = 1;
 
@@ -38,7 +39,8 @@ module top;
   initial begin
     //interface to database
     uvm_config_db#(virtual dut_if)::set(null, "*", "dut_vif", dut_if);
-    run_test(); //+UVM_TESTNAME=test_i2c_write
+    run_test();
   end
     
 endmodule : top
+

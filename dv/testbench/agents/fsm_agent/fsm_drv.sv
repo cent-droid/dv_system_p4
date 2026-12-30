@@ -32,7 +32,7 @@ class fsm_drv extends uvm_driver #(fsm_tr);
         dut_vif.conv_en <= tr.conv_en;
         `uvm_info("FSM_DRV", $sformatf("Aplicando conv_en=%0b durante %0d ciclos", tr.conv_en, tr.cycles), UVM_MEDIUM)
 
-        repeat (tr.cycles) @(posedge dut_vif.clk);
+        repeat (tr.cycles - 1) @(posedge dut_vif.clk);
 
         // 3. Avisa al sequencer de que ya ha terminado esta transacción
         seq_item_port.item_done();
